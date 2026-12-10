@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import connectDB from "./config/db.js";
+import ensureAdminUser from "./config/seedAdmin.js";
 import { Server } from "socket.io";
 import socketAuth from "./middleware/socketAuth.js";
 
@@ -48,6 +49,7 @@ process.on("SIGINT", () => shutdown("SIGINT"));
 const startServer = async () => {
     try {
         await connectDB();
+        await ensureAdminUser();
 
         server.listen(PORT, "0.0.0.0", () => {
             console.log(`Server running on port ${PORT}`);
