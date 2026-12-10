@@ -15,11 +15,12 @@ import {
 import validateSchema from "../middleware/validateSchema.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import roleMiddleware from "../middleware/roleMiddleware.js";
+import authRateLimiter from "../middleware/authRateLimiter.js";
 
 const router = express.Router();
 
-router.post("/register", registerStudent);
-router.post("/login", loginStudent);
+router.post("/register", authRateLimiter, registerStudent);
+router.post("/login", authRateLimiter, loginStudent);
 router.post("/logout", logoutStudent);
 router.get("/session", getSession);
 router.get("/profile", authMiddleware, getProfile);

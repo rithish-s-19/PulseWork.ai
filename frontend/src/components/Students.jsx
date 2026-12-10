@@ -18,7 +18,9 @@ function Students({ user }) {
   });
   const [editId, setEditId] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   const loadStudents = useCallback(async () => {
     setLoading(true);
@@ -84,6 +86,9 @@ function Students({ user }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage("");
+    setStatusMessage("");
+    setSubmitting(true);
     try {
       const studentData = {
         ...formData,
@@ -92,21 +97,25 @@ function Students({ user }) {
 
       if (editId) {
         await updateStudent(editId, studentData);
-        alert("Student updated successfully");
+        setStatusMessage("Student updated successfully.");
       } else {
         await addStudent(studentData);
-        alert("Student added successfully");
+        setStatusMessage("Student added successfully.");
       }
 
       setFormData({ name: "", email: "", department: "", age: "" });
       setEditId(null);
       await loadStudents();
     } catch (error) {
-      alert(error.response?.data?.message || "Something went wrong");
+      setErrorMessage(error.response?.data?.message || "Something went wrong.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleEdit = (student) => {
+    setErrorMessage("");
+    setStatusMessage("");
     setFormData({
       name: student.name || "",
       email: student.email || "",
@@ -122,12 +131,15 @@ function Students({ user }) {
   };
 
   const handleDelete = async (id) => {
+    if (!window.confirm("Delete this student?")) return;
+    setErrorMessage("");
+    setStatusMessage("");
     try {
       await deleteStudent(id);
-      alert("Student deleted successfully");
+      setStatusMessage("Student deleted successfully.");
       await loadStudents();
     } catch (error) {
-      alert(error.response?.data?.message || "Error deleting student");
+      setErrorMessage(error.response?.data?.message || "Error deleting student.");
     }
   };
 
@@ -141,11 +153,19 @@ function Students({ user }) {
       </div>
 
       {errorMessage && (
-        <div className="mx-auto my-4 max-w-md rounded border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-800">
+        <div role="alert" className="mx-auto my-4 max-w-md rounded border border-red-200 bg-red-50 p-3 text-center text-sm text-red-700">
           {errorMessage}{" "}
-          <Link to="/login" className="font-medium underline">
-            Go to Login
-          </Link>
+          {errorMessage.includes("login") && (
+            <Link to="/login" className="font-medium underline">
+              Go to Login
+            </Link>
+          )}
+        </div>
+      )}
+
+      {statusMessage && (
+        <div className="mx-auto my-4 max-w-md rounded border border-green-200 bg-green-50 p-3 text-center text-sm text-green-700">
+          {statusMessage}
         </div>
       )}
 
@@ -192,9 +212,14 @@ function Students({ user }) {
         <div className="flex gap-2">
           <button
             type="submit"
-            className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+            disabled={submitting}
+            className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
           >
-            {editId ? "Update Student" : "Add Student"}
+            {submitting
+              ? "Saving..."
+              : editId
+              ? "Update Student"
+              : "Add Student"}
           </button>
           {editId && (
             <button

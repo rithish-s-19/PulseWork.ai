@@ -157,6 +157,21 @@ export const registerStudent = async (req, res, next) => {
             });
         }
 
+        const numericAge = Number(age);
+        if (!Number.isFinite(numericAge) || numericAge < 18 || numericAge > 50) {
+            return res.status(400).json({
+                success: false,
+                message: "Age must be between 18 and 50"
+            });
+        }
+
+        if (String(password).length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 6 characters"
+            });
+        }
+
         const hashedPassword = await bcrypt.hash(String(password), 10);
         const user = await User.create({
             name,

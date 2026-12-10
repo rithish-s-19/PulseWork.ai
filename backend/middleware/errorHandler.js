@@ -1,7 +1,6 @@
-const errorHandler = (err, req, res, next) => {
-    console.log(err.message);
+import logger from "../utils/logger.js";
 
-    // Prevent crash if a response was already sent
+const errorHandler = (err, req, res, next) => {
     if (res.headersSent) {
         return next(err);
     }
@@ -36,9 +35,18 @@ const errorHandler = (err, req, res, next) => {
     }
 
     const statusCode = err.statusCode || 500;
+    if (statusCode >= 500) {
+        logger.error(err.message, { stack: err.stack, path: req.originalUrl });
+    }
+
+    const isProd = process.env.NODE_ENV === "production";
+    const message = statusCode >= 500 && isProd
+        ? "Internal server error"
+        : (err.message || "Internal server error");
+
     return res.status(statusCode).json({
-        message: err.message || "internal server error",
-        success: false
+        success: false,
+        message
     });
 };
 

@@ -5,10 +5,14 @@ import { loginStudent } from "../services/StudentApi";
 function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
+    setSubmitting(true);
     try {
       const response = await loginStudent({ email, password });
       if (onLoginSuccess) {
@@ -17,8 +21,10 @@ function Login({ onLoginSuccess }) {
       setEmail("");
       setPassword("");
       navigate("/dashboard");
-    } catch (error) {
-      alert(error.response?.data?.message || error.message);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || "Login failed");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -30,6 +36,12 @@ function Login({ onLoginSuccess }) {
       <p className="mb-5 text-center text-sm text-gray-500">
         Sign in to continue
       </p>
+
+      {error && (
+        <div role="alert" className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </div>
+      )}
 
       <form onSubmit={handleLogin} className="flex flex-col gap-3">
         <input
@@ -50,9 +62,10 @@ function Login({ onLoginSuccess }) {
         />
         <button
           type="submit"
-          className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          disabled={submitting}
+          className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
         >
-          Login
+          {submitting ? "Signing in..." : "Login"}
         </button>
       </form>
 

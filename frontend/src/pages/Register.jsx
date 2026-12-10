@@ -1,22 +1,28 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerStudent } from "../services/StudentApi";
 
 function Register() {
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSubmitting(true);
     const form = e.currentTarget;
     const formData = new FormData(form);
     const studentData = Object.fromEntries(formData.entries());
 
     try {
       await registerStudent(studentData);
-      alert("Registered successfully. Please login.");
       form.reset();
       navigate("/login");
-    } catch (error) {
-      alert(error.message);
+    } catch (err) {
+      setError(err.message || "Registration failed");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -28,6 +34,12 @@ function Register() {
       <p className="mb-5 text-center text-sm text-gray-500">
         Register to access the student portal
       </p>
+
+      {error && (
+        <div role="alert" className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <input
@@ -63,15 +75,17 @@ function Register() {
         <input
           name="password"
           type="password"
-          placeholder="Password"
+          placeholder="Password (min 6 characters)"
+          minLength={6}
           required
           className="rounded border border-gray-300 px-3 py-2 text-sm text-gray-900"
         />
         <button
           type="submit"
-          className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          disabled={submitting}
+          className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
         >
-          Register
+          {submitting ? "Creating account..." : "Register"}
         </button>
       </form>
 
