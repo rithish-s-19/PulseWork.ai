@@ -82,7 +82,7 @@ const App = () => {
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashBoard />} />
-            <Route path="/students" element={<Students />} />
+            <Route path="/students" element={<Students user={user} />} />
             <Route path="/about" element={<About />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/login" element={<Navigate to="/dashboard" replace />} />

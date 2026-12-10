@@ -7,7 +7,8 @@ import {
   deleteStudent,
 } from "../services/StudentApi";
 
-function Students() {
+function Students({ user }) {
+  const isAdmin = user?.role === "admin";
   const [students, setStudents] = useState([]);
   const [formData, setFormData] = useState({
     name: "",
@@ -224,7 +225,9 @@ function Students() {
                 <th className="border border-gray-200 px-3 py-2">Email</th>
                 <th className="border border-gray-200 px-3 py-2">Department</th>
                 <th className="border border-gray-200 px-3 py-2">Age</th>
-                <th className="border border-gray-200 px-3 py-2">Actions</th>
+                {isAdmin && (
+                  <th className="border border-gray-200 px-3 py-2">Actions</th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -236,24 +239,26 @@ function Students() {
                     <td className="border border-gray-200 px-3 py-2">{student.email}</td>
                     <td className="border border-gray-200 px-3 py-2">{student.department}</td>
                     <td className="border border-gray-200 px-3 py-2">{student.age}</td>
-                    <td className="border border-gray-200 px-3 py-2">
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleEdit(student)}
-                          className="rounded border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(id)}
-                          className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
+                    {isAdmin && (
+                      <td className="border border-gray-200 px-3 py-2">
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(student)}
+                            className="rounded border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(id)}
+                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 );
               })}

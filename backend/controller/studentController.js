@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import Student from "../model/Student.js";
+import User from "../model/User.js";
 import bcrypt from "bcryptjs";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import jwt from "jsonwebtoken";
@@ -145,7 +146,7 @@ export const deleteStudent = async (req, res, next) => {
     }
 };
 
-// register student
+// register user account (does NOT automatically add to Students list)
 export const registerStudent = async (req, res, next) => {
     try {
         const { name, email, department, age, password } = req.body || {};
@@ -157,26 +158,25 @@ export const registerStudent = async (req, res, next) => {
         }
 
         const hashedPassword = await bcrypt.hash(String(password), 10);
-        const student = await Student.create({
+        const user = await User.create({
             name,
             email,
             department,
             age: Number(age),
             password: hashedPassword,
-            role: "admin"
+            role: "student"
         });
 
-        logStudentChange("added", student, req);
         return res.status(201).json({
             message: "Student registered successfully",
-            student: sanitizeStudent(student)
+            student: sanitizeStudent(user)
         });
     } catch (error) {
         return next(error);
     }
 };
 
-// login student
+// login user
 export const loginStudent = async (req, res, next) => {
     try {
         const { email, password } = req.body || {};
@@ -187,18 +187,18 @@ export const loginStudent = async (req, res, next) => {
             });
         }
 
-        const student = await Student.findOne({
+        const user = await User.findOne({
             email: String(email).trim().toLowerCase()
         }).select("+password");
 
-        if (!student) {
+        if (!user) {
             return res.status(404).json({
                 success: false,
-                message: "Student not found"
+                message: "User not found"
             });
         }
 
-        const isMatch = await bcrypt.compare(String(password), student.password);
+        const isMatch = await bcrypt.compare(String(password), user.password);
         if (!isMatch) {
             return res.status(401).json({
                 success: false,
@@ -208,9 +208,9 @@ export const loginStudent = async (req, res, next) => {
 
         const token = jwt.sign(
             {
-                id: student._id,
-                name: student.name,
-                role: student.role
+                id: user._id,
+                name: user.name,
+                role: user.role
             },
             process.env.JWT_SECRET,
             { expiresIn: "1d" }
@@ -222,14 +222,14 @@ export const loginStudent = async (req, res, next) => {
         return res.status(200).json({
             success: true,
             message: "Login successful",
-            student: sanitizeStudent(student)
+            student: sanitizeStudent(user)
         });
     } catch (error) {
         return next(error);
     }
 };
 
-// logout student
+// logout user
 export const logoutStudent = async (req, res) => {
     const cookieOptions = getCookieOptions(req);
     res.clearCookie("token", {
@@ -252,14 +252,14 @@ export const getSession = async (req, res) => {
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const student = await Student.findById(decoded.id)
-            .select("name email department age imageurl role");
+        const user = await User.findById(decoded.id)
+            .select("name email department age role");
 
-        if (!student) {
+        if (!user) {
             return res.status(200).json({ authenticated: false, student: null });
         }
 
-        return res.status(200).json({ authenticated: true, student });
+        return res.status(200).json({ authenticated: true, student: user });
     } catch {
         // Clear stale/invalid cookie so it doesn't keep failing socket/auth checks
         const cookieOptions = getCookieOptions(req);
@@ -275,10 +275,10 @@ export const getSession = async (req, res) => {
 // get profile
 export const getProfile = async (req, res) => {
     try {
-        const student = await Student.findById(req.user.id)
-            .select("name email department age imageurl role");
+        const user = await User.findById(req.user.id)
+            .select("name email department age role");
 
-        if (!student) {
+        if (!user) {
             return res.status(404).json({
                 success: false,
                 message: "Student not found"
@@ -287,9 +287,9 @@ export const getProfile = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            student
+            student: user
         });
-    } catch (error) {
+    } catch {
         return res.status(500).json({
             success: false,
             message: "Internal server error"

@@ -152,4 +152,57 @@ describe("Student API", () => {
         expect(res.statusCode).toBe(200);
         expect(res.body).toEqual({ authenticated: false, student: null });
     });
+
+    test("Registered student is not auto-added to students list and cannot delete others", async () => {
+        // 1. Register as a normal student
+        const regRes = await request(app)
+            .post("/api/students/register")
+            .send({
+                name: "Normal Student",
+                email: "normal@example.com",
+                department: "CSE",
+                age: 20,
+                password: "password123"
+            });
+        expect(regRes.statusCode).toBe(201);
+        expect(regRes.body.student.role).toBe("student");
+
+        // 2. Login as that student
+        const loginRes = await request(app)
+            .post("/api/students/login")
+            .send({ email: "normal@example.com", password: "password123" });
+        const studentCookie = loginRes.headers["set-cookie"];
+
+        // 3. Students list is still empty (not auto-added)
+        const listRes = await request(app)
+            .get("/api/students")
+            .set("Cookie", studentCookie);
+        expect(listRes.statusCode).toBe(200);
+        expect(listRes.body).toEqual([]);
+
+        // 4. Student can add themselves (or another student) after login
+        const addRes = await request(app)
+            .post("/api/students")
+            .set("Cookie", studentCookie)
+            .send({
+                name: "Normal Student",
+                email: "normal@example.com",
+                department: "CSE",
+                age: 20
+            });
+        expect(addRes.statusCode).toBe(201);
+        const studentId = addRes.body.student._id;
+
+        // 5. Student CANNOT delete students (403 Access Denied)
+        const delByStudent = await request(app)
+            .delete(`/api/students/${studentId}`)
+            .set("Cookie", studentCookie);
+        expect(delByStudent.statusCode).toBe(403);
+
+        // 6. Admin CAN delete students (200)
+        const delByAdmin = await request(app)
+            .delete(`/api/students/${studentId}`)
+            .set("Cookie", adminCookie);
+        expect(delByAdmin.statusCode).toBe(200);
+    });
 });
