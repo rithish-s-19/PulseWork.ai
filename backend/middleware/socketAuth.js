@@ -23,8 +23,7 @@ const socketAuth = (socket, next) => {
 
         next();
 
-    } catch (error) {
-        console.error("Socket authentication error:", error.message);
+    } catch {
         next(new Error("Invalid or Expired Token"));
     }
 };

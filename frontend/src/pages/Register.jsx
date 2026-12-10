@@ -1,30 +1,88 @@
-import {registerStudent} from "../services/StudentApi"
-import {Button} from "@/components/ui/button"
+import { Link, useNavigate } from "react-router-dom";
+import { registerStudent } from "../services/StudentApi";
 
-function Register(){
-    const handleSubmit = async (e)=>{
-        e.preventDefault()
-        const form = e.currentTarget
-        const formData = new FormData(form)
-        const studentData = Object.fromEntries(formData.entries())
-        try{
-            await registerStudent(studentData)
-            alert("Student registered successfully")
-            form.reset()
-        }
-        catch(error){alert(error.message)}}
-    return(
-        <div>
-            <h2> Student Registration </h2>
-            <form onSubmit={handleSubmit}>
-                <input name="name" type="text" placeholder="Name" required />
-                <input name="email" type="email" placeholder="Email" required />
-                <input name="department" type="text" placeholder="Department" required />
-                <input name="age" type="number" placeholder="Age" required />
-                <input name="password" type="password" placeholder="Password" required />
-                <Button variant="primary" type="submit" className="border">Register</Button>
-            </form>
-        </div>
-    )
+function Register() {
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const studentData = Object.fromEntries(formData.entries());
+
+    try {
+      await registerStudent(studentData);
+      alert("Registered successfully. Please login.");
+      form.reset();
+      navigate("/login");
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
+  return (
+    <div className="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <h1 className="mb-1 text-center text-xl font-semibold text-gray-900">
+        Create Account
+      </h1>
+      <p className="mb-5 text-center text-sm text-gray-500">
+        Register to access the student portal
+      </p>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <input
+          name="name"
+          type="text"
+          placeholder="Name"
+          required
+          className="rounded border border-gray-300 px-3 py-2 text-sm text-gray-900"
+        />
+        <input
+          name="email"
+          type="email"
+          placeholder="Email"
+          required
+          className="rounded border border-gray-300 px-3 py-2 text-sm text-gray-900"
+        />
+        <input
+          name="department"
+          type="text"
+          placeholder="Department"
+          required
+          className="rounded border border-gray-300 px-3 py-2 text-sm text-gray-900"
+        />
+        <input
+          name="age"
+          type="number"
+          placeholder="Age (18-50)"
+          min="18"
+          max="50"
+          required
+          className="rounded border border-gray-300 px-3 py-2 text-sm text-gray-900"
+        />
+        <input
+          name="password"
+          type="password"
+          placeholder="Password"
+          required
+          className="rounded border border-gray-300 px-3 py-2 text-sm text-gray-900"
+        />
+        <button
+          type="submit"
+          className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+        >
+          Register
+        </button>
+      </form>
+
+      <p className="mt-4 text-center text-sm text-gray-600">
+        Already have an account?{" "}
+        <Link to="/login" className="font-medium text-gray-900 underline">
+          Login
+        </Link>
+      </p>
+    </div>
+  );
 }
-export default Register
+
+export default Register;

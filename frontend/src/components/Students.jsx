@@ -1,354 +1,268 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import { useEffect } from 'react';
-
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   getStudents,
   addStudent,
   updateStudent,
-  deleteStudent
-} from '../services/StudentApi';
+  deleteStudent,
+} from "../services/StudentApi";
 
-function Student() {
+function Students() {
   const [students, setStudents] = useState([]);
-
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     department: "",
-    age: ""
+    age: "",
   });
   const [editId, setEditId] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const fetchStudents = async () => {
+  const loadStudents = useCallback(async () => {
+    setLoading(true);
     try {
       const data = await getStudents();
-      setStudents(data);
+      setStudents(Array.isArray(data) ? data : []);
+      setErrorMessage("");
     } catch (error) {
-      console.error("Error fetching students:", error);
+      const status = error.response?.status;
+      if (status === 401) {
+        setErrorMessage("Please login first to view and manage students.");
+      } else {
+        setErrorMessage(
+          error.response?.data?.message || "Failed to load students."
+        );
+      }
+      setStudents([]);
+    } finally {
+      setLoading(false);
     }
+  }, []);
 
-  };
-  
   useEffect(() => {
-    fetchStudents();
+    let active = true;
+    (async () => {
+      try {
+        const data = await getStudents();
+        if (active) {
+          setStudents(Array.isArray(data) ? data : []);
+          setErrorMessage("");
+        }
+      } catch (error) {
+        if (active) {
+          const status = error.response?.status;
+          if (status === 401) {
+            setErrorMessage("Please login first to view and manage students.");
+          } else {
+            setErrorMessage(
+              error.response?.data?.message || "Failed to load students."
+            );
+          }
+          setStudents([]);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
-
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
       const studentData = {
         ...formData,
-        age:Number(formData.age) // Convert age to number
-
+        age: Number(formData.age),
       };
 
-      if(editId) {
+      if (editId) {
         await updateStudent(editId, studentData);
         alert("Student updated successfully");
       } else {
         await addStudent(studentData);
         alert("Student added successfully");
       }
+
       setFormData({ name: "", email: "", department: "", age: "" });
       setEditId(null);
-
-      fetchStudents();
-    }catch (error) {
-      console.log(error);
+      await loadStudents();
+    } catch (error) {
       alert(error.response?.data?.message || "Something went wrong");
-  }
-};
-
-  const handleEdit=(student)=>{
-    setFormData({ name: student.name, email: student.email, department: student.department, age: student.age });
-    setEditId(student.id);
+    }
   };
 
-  const handleCancel =()=>{
+  const handleEdit = (student) => {
+    setFormData({
+      name: student.name || "",
+      email: student.email || "",
+      department: student.department || "",
+      age: student.age ?? "",
+    });
+    setEditId(student._id || student.id);
+  };
+
+  const handleCancel = () => {
     setEditId(null);
     setFormData({ name: "", email: "", department: "", age: "" });
   };
 
   const handleDelete = async (id) => {
-    try{
+    try {
       await deleteStudent(id);
       alert("Student deleted successfully");
-      fetchStudents();
-    }catch(error){
-      console.log(error);
-      alert("Error Deleting Student");
+      await loadStudents();
+    } catch (error) {
+      alert(error.response?.data?.message || "Error deleting student");
     }
-  }
-
-
-
-
+  };
 
   return (
-    <div className="container mx-auto p-4">
+    <div className="rounded-lg border border-gray-200 bg-white p-6">
+      <div className="mx-auto max-w-md text-center">
+        <h1 className="text-lg font-semibold text-gray-900">Students</h1>
+        <p className="mt-1 text-sm text-gray-600">
+          {editId ? "Edit student details" : "Add a new student"}
+        </p>
+      </div>
 
-    <h1>Student Management System</h1>
-    <h2>
-      {editId ? "Edit Student" : "Add Student"}
-    </h2>
+      {errorMessage && (
+        <div className="mx-auto my-4 max-w-md rounded border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-800">
+          {errorMessage}{" "}
+          <Link to="/login" className="font-medium underline">
+            Go to Login
+          </Link>
+        </div>
+      )}
 
-    <form onSubmit={handleSubmit} className="mb-4">
-      <input
-        type="text"
-        name="name"
-        placeholder="Enter name"
-        value={formData.name}
-        onChange={handleChange}
-        required
-        className="border p-2 m-2"
-      />
-      <br></br>
-      <input
-        type="email"
-        name="email"
-        placeholder="Enter email"
-        value={formData.email}
-        onChange={handleChange}
-        required
-        className="border p-2 m-2"
-      />
-      <br></br>
-      <input
-        type="text"
-        name="department"
-        placeholder="Enter department"
-        value={formData.department}
-        onChange={handleChange}
-        required
-        className="border p-2 m-2"
-      />
-      <br></br>
-      <input
-        type="number"
-        name="age"
-        placeholder="Enter age"
-        value={formData.age}
-        onChange={handleChange}
-        min="18"
-        max="50"
-        required
-        className="border p-2 m-2"
-      />
-<br></br>
+      <form onSubmit={handleSubmit} className="mx-auto my-4 flex max-w-md flex-col gap-3">
+        <input
+          type="text"
+          name="name"
+          placeholder="Name"
+          value={formData.name}
+          onChange={handleChange}
+          required
+          className="rounded border border-gray-300 px-3 py-2 text-sm"
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder="Email"
+          value={formData.email}
+          onChange={handleChange}
+          required
+          className="rounded border border-gray-300 px-3 py-2 text-sm"
+        />
+        <input
+          type="text"
+          name="department"
+          placeholder="Department"
+          value={formData.department}
+          onChange={handleChange}
+          required
+          className="rounded border border-gray-300 px-3 py-2 text-sm"
+        />
+        <input
+          type="number"
+          name="age"
+          placeholder="Age (18-50)"
+          value={formData.age}
+          onChange={handleChange}
+          min="18"
+          max="50"
+          required
+          className="rounded border border-gray-300 px-3 py-2 text-sm"
+        />
 
-<button type="submit" onSubmit={handleSubmit} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-        {editId ? "Update Student" : "Add Student"}
-</button>
-
-{editId && (
-          <button type="button" onClick={handleCancel}>Cancel
-
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          >
+            {editId ? "Update Student" : "Add Student"}
+          </button>
+          {editId && (
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
             </button>
-)}
+          )}
+        </div>
+      </form>
 
+      <h2 className="mb-3 mt-6 text-base font-medium text-gray-900">
+        Student List
+      </h2>
 
-    </form>
-
-    <hr/>
-
-    <h2>Student List</h2>
-    <table className="table-auto border-collapse border border-gray-400">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Department</th>
-          <th>Age</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {students.map((student) => (
-            <tr key={student.id}>
-              <td>{student.name}</td>
-              <td>{student.email}</td>
-              <td>{student.department}</td>
-              <td>{student.age}</td>
-              <td>
-                <button onClick={() => handleEdit(student)} className="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded">
-                  Edit
-                </button>
-                <button onClick={() => handleDelete(student.id)} className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))
-        }
-      </tbody>
-
-    </table>
-
+      {loading ? (
+        <p className="text-sm text-gray-500">Loading students...</p>
+      ) : students.length === 0 ? (
+        <p className="text-sm text-gray-500">No students found.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse border border-gray-200 text-left text-sm">
+            <thead className="bg-gray-50 text-gray-700">
+              <tr>
+                <th className="border border-gray-200 px-3 py-2">Name</th>
+                <th className="border border-gray-200 px-3 py-2">Email</th>
+                <th className="border border-gray-200 px-3 py-2">Department</th>
+                <th className="border border-gray-200 px-3 py-2">Age</th>
+                <th className="border border-gray-200 px-3 py-2">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {students.map((student) => {
+                const id = student._id || student.id;
+                return (
+                  <tr key={id} className="hover:bg-gray-50">
+                    <td className="border border-gray-200 px-3 py-2">{student.name}</td>
+                    <td className="border border-gray-200 px-3 py-2">{student.email}</td>
+                    <td className="border border-gray-200 px-3 py-2">{student.department}</td>
+                    <td className="border border-gray-200 px-3 py-2">{student.age}</td>
+                    <td className="border border-gray-200 px-3 py-2">
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(student)}
+                          className="rounded border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(id)}
+                          className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
-export default Student;
 
-
-
-
-
-//const allowedDomains = 'https://jsonplaceholder.typicode.com';
-
-// const api = axios.create({
-//   baseURL: allowedDomains,
-//   headers: {
-//     'Content-Type': 'application/json',
-//   },
-// });
-
-// api.interceptors.request.use((config) => {
-//   const url = new URL(config.url, config.baseURL);
-
-//   if (url.origin !== allowedDomains) {
-//     throw new Error('Request to unallowed domain');
-//   }
-
-//   return config;
-// });
-
-// export const Student = () => {
-
-//   const [students, setStudents] = useState([]);
-//   const [name, setname] = useState("");
-//   const [email, setemail] = useState("");
-//   const [id, setid] = useState("");
-
-  
-
-//   // Update student
-//   const updatestudent = async (id) => {
-//     try {
-//       const response = await api.put(`/users/${id}`, {
-
-//         name: name,
-//         email: email,
-
-//       });
-
-//       setStudents(students.map((student) =>
-//         student.id === Number(id)
-//           ? response.data
-//           : student
-//       ));
-
-//       setid("");
-//       setname("");
-//       setemail("");
-
-//     } catch (error) {
-//       console.error("Error updating student:", error);
-//     }
-//   };
-
-//   // Get students
-//   const getstudents = async () => {
-//     try {
-//       const response = await api.get("/users");
-//       setStudents(response.data);
-//     } catch (error) {
-//       console.error("Error fetching students:", error);
-//     }
-//   };
-
-//   // Add students
-//   const addstudents = async () => {
-//     try {
-//       const response = await api.post("/users", {
-//         name: name,
-//         email: email
-//       });
-
-//       setStudents([...students, response.data]);
-
-//       setid("");
-//       setname("");
-//       setemail("");
-
-//     } catch (error) {
-//       console.error("Error adding student:", error);
-//     }
-//   };
-
-//  return (
-//     <div className="m-4 max-w-3xl rounded-xl border border-gray-200 bg-white p-8 text-left shadow-sm">
-//       <p>Students data</p>
-//       <br/>
-
-//       <button onClick={getstudents} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-//         Get Students
-//       </button>
-//       <br/>
-
-//       <br />
-
-//       <input
-//         type="number"
-//         placeholder="Enter student ID"
-//         value={id}
-//         onChange={(e) => setid(e.target.value)} className="border border-gray-300 rounded px-2 py-1 mr-2"
-//       />
-
-//       <input
-//         type="text"
-//         placeholder="Enter name"
-//         value={name}
-//         onChange={(e) => setname(e.target.value)} className="border border-gray-300 rounded px-2 py-1 mr-2"
-//       />
-
-//       <input
-//         type="email"
-//         placeholder="Enter email"
-//         value={email}
-//         onChange={(e) => setemail(e.target.value)} className="border border-gray-300 rounded px-2 py-1 mr-2"
-//       />
-// <br/>
-// <br/>
-// <div>
-//       <button onClick={addstudents} className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"  >
-//         Add Student
-//       </button>
-
-//       <button onClick={()=>updatestudent(id)} className="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded">
-//         Update Student
-//       </button>
-//   </div>   
-
-//       <ul className='p-4 m-4'>
-//         {students.map((student, index) => (
-//           <li key={index}>
-//             <p className='font-bold'>id</p>{student.id} -
-//             <p className='font-bold'>name</p>{student.name} -
-//             <p className='font-bold'>email</p>{student.email}
-
-//             <button onClick={()=>{setname(student.name)}} className="hover:bg-blue-700 text-black font-bold py-2 px-4 rounded">
-//               Edit
-//             </button>
-//             <button onClick={()=>{updatestudent(student.id)}} className="hover:bg-yellow-700 text-black font-bold py-2 px-4 rounded">
-//               Update
-//             </button>
-//           </li>
-//         ))}
-//       </ul>
-//     </div>
-
-
-//);
-
+export default Students;

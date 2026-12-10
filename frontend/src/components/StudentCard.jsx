@@ -1,35 +1,13 @@
-import React from 'react'
-
-function StudentCard(props){
-
-     return(
-        // <div className='bg-orange-100 p-4 m-4'>
-        //     <p>Total Students- 500</p>
-        //     <p>Total percentage - 100%</p>
-        //     <p>HELLO</p>
-        // </div>
-
-        <div className='flex-col bg-blue-100 w-100 h-100 rounded-xl border'>
-            <p className='font-bold'>
-                {props.name}
-            </p>
-
-            <p className='font-bold'>
-                {props.email}
-            </p>
-
-            <p className='font-bold'>
-                {props.age}
-            </p>
-
-            <p className='font-bold'>
-                {props.course}
-            </p>
-
-        </div>
-
-
-     )
+function StudentCard(props) {
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm">
+      <p className="font-semibold text-gray-900">{props.name}</p>
+      <p className="text-gray-600">{props.email}</p>
+      <p className="mt-1 text-gray-500">
+        Age: {props.age} | Course: {props.course}
+      </p>
+    </div>
+  );
 }
 
-export default StudentCard
+export default StudentCard;

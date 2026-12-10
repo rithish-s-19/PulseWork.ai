@@ -1,5 +1,3 @@
-import React from 'react'
-
 const StudentDetails = (props) => {
   return (
     <div className='bg-red-100'>

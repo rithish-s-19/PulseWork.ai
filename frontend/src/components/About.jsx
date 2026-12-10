@@ -1,41 +1,34 @@
-import React from 'react'
-
 const About = () => {
   return (
-    <section className="m-4 max-w-3xl rounded-xl border border-gray-200 bg-white p-8 text-left shadow-sm">
-      <h2 className="mb-3 text-2xl font-bold text-gray-800">
-        About the Student Management System
-      </h2>
-
-      <p className="mb-6 text-gray-600">
-        This application helps manage basic student information in one simple
-        place. It is built to keep student records easy to view and organize.
+    <section className="rounded-lg border border-gray-200 bg-white p-6 text-left">
+      <h1 className="mb-2 text-lg font-semibold text-gray-900">
+        About Student Management
+      </h1>
+      <p className="mb-4 text-sm text-gray-600">
+        A simple app to add, view, update, and remove student records in one place.
       </p>
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-lg bg-gray-100 p-4">
-          <h3 className="mb-1 text-lg font-semibold text-gray-800">Simple</h3>
-          <p className="text-sm text-gray-600">
+      <div className="grid gap-3 md:grid-cols-3">
+        <div className="rounded border border-gray-200 p-4">
+          <h2 className="text-sm font-semibold text-gray-900">Simple</h2>
+          <p className="mt-1 text-sm text-gray-600">
             Add and view student details quickly.
           </p>
         </div>
-
-        <div className="rounded-lg bg-gray-100 p-4">
-          <h3 className="mb-1 text-lg font-semibold text-gray-800">Organized</h3>
-          <p className="text-sm text-gray-600">
-            Keep student names, courses, and records together.
+        <div className="rounded border border-gray-200 p-4">
+          <h2 className="text-sm font-semibold text-gray-900">Organized</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            Keep student names, departments, and ages together.
           </p>
         </div>
-
-        <div className="rounded-lg bg-gray-100 p-4">
-          <h3 className="mb-1 text-lg font-semibold text-gray-800">Easy to Use</h3>
-          <p className="text-sm text-gray-600">
-            Navigate the dashboard and view information with ease.
+        <div className="rounded border border-gray-200 p-4">
+          <h2 className="text-sm font-semibold text-gray-900">Easy to Use</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            Clean pages that work on desktop and mobile.
           </p>
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default About
+export default About;

@@ -1,17 +1,15 @@
+import "dotenv/config";
 import mongoose from "mongoose";
+import Student from "../model/Student.js";
 
 export const connectTestDB = async () => {
-    await mongoose.connect(
-       "mongodb://localhost:27017/studentDB"
-    )
+    await mongoose.connect(process.env.MONGO_URI, { dbName: "studentDB_test" });
 };
 
 export const clearTestDB = async () => {
-    await mongoose.connection.dropDatabase();
+    await Student.deleteMany({});
 };
 
 export const closeTestDB = async () => {
     await mongoose.disconnect();
 };
-
-console.log("connected")

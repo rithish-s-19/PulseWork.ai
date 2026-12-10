@@ -6,11 +6,32 @@ const errorHandler = (err, req, res, next) => {
         return next(err);
     }
 
-    if (err.name === 'MulterError') {
+    if (err.name === "MulterError") {
         return res.status(400).json({
             success: false,
             message: err.message,
             rejectedField: err.field
+        });
+    }
+
+    if (err.name === "ValidationError") {
+        return res.status(400).json({
+            success: false,
+            message: err.message
+        });
+    }
+
+    if (err.name === "CastError") {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid ID format"
+        });
+    }
+
+    if (err.code === 11000) {
+        return res.status(409).json({
+            success: false,
+            message: "Email already exists"
         });
     }
 
@@ -19,6 +40,6 @@ const errorHandler = (err, req, res, next) => {
         message: err.message || "internal server error",
         success: false
     });
-}
+};
 
 export default errorHandler;

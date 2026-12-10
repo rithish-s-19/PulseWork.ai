@@ -1,5 +1,15 @@
-import {io} from "socket.io-client";
+import { io } from "socket.io-client";
 
-const socket=io(import.meta.env.VITE_SOCKET_URL,{withCredentials:true})
+const SOCKET_URL = (
+  import.meta.env.VITE_SOCKET_URL ||
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000"
+).replace(/\/+$/, "");
+
+const socket = io(SOCKET_URL, {
+  withCredentials: true,
+  autoConnect: false,
+  reconnectionAttempts: 3,
+});
 
 export default socket;

@@ -1,67 +1,57 @@
-import React, { useState, useEffect } from 'react'
-import RegisterCard from '../components/StudentCard'
-import StudentForm from '../components/StudentForm'
-import socket from '../services/socket.js'
+import { useState, useEffect } from "react";
+import StudentCard from "../components/StudentCard";
+import StudentForm from "../components/StudentForm";
+import socket from "../services/socket.js";
 
 const DashBoard = () => {
+  const [students, setStudents] = useState([]);
 
-    const [students, setStudents] = useState([])
+  useEffect(() => {
+    document.title = `Student Count: ${students.length}`;
+  }, [students]);
 
-    useEffect(() => {
-        document.title = `Student Count: ${students.length}`
-    }, [students])
+  const addStudent = (student) => {
+    setStudents((previousStudents) => [...previousStudents, student]);
+  };
 
-    const addStudent = (student) => {
-        setStudents((previousStudents) => [...previousStudents, student])
-    }
-
-   useEffect(() => {
+  useEffect(() => {
     socket.connect();
 
     socket.on("connect", () => {
-        console.log("Connected:", socket.id);
+      console.log("Connected:", socket.id);
     });
 
     socket.on("connect_error", (error) => {
-        console.log("Socket error:", error.message);
+      console.log("Socket error:", error.message);
     });
 
     return () => {
-        socket.off("connect");
-        socket.off("connect_error");
-        socket.disconnect();
+      socket.off("connect");
+      socket.off("connect_error");
+      socket.disconnect();
     };
-}, []);
+  }, []);
 
-    
+  return (
+    <div className="flex flex-col items-center gap-6 rounded-lg border border-gray-200 bg-white p-6">
+      <div className="text-center">
+        <h1 className="text-lg font-semibold text-gray-900">Dashboard</h1>
+        <p className="text-sm text-gray-600">
+          Quick local preview ({students.length} added)
+        </p>
+      </div>
 
-    return (
-        <div className='flex-1 p-6 flex flex-col gap-6'>
+      <div className="flex w-full flex-wrap items-start justify-center gap-6">
+        <StudentForm addOn={addStudent} />
 
-            <h1 className='text-xl font-semibold tracking-tight'>
-                Dashboard
-            </h1>
-
-            <h3 className='text-sm px-2.5 py-1 rounded-full'>
-                Student count: {students.length}
-            </h3>
-
-            <p>Check the browser console for Socket.IO connections.</p>
-
-            <div className='flex flex-wrap items-start gap-6'>
-
-                <StudentForm addOn={addStudent} />
-
-                <div className='flex flex-col gap-3'>
-                    {students.map((s, index) => (
-                        <RegisterCard key={index} {...s} />
-                    ))}
-                </div>
-
-            </div>
-
+        <div className="flex flex-1 flex-col gap-3">
+          {students.map((s, index) => (
+            <StudentCard key={index} {...s} />
+          ))}
         </div>
-    )
-}
+      </div>
+    </div>
+  );
+};
 
-export default DashBoard
+export default DashBoard;
