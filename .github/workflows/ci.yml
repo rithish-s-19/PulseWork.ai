@@ -34,7 +34,7 @@ jobs:
         run: npm run build
         env:
           VITE_API_URL = https://pulsework-ai-c65k.onrender.com
-          VITE_SOCKET_URL =h ttps://pulsework-ai-c65k.onrender.com
+          VITE_SOCKET_URL = https://pulsework-ai-c65k.onrender.com
 
 
 
